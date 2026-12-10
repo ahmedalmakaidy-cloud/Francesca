@@ -596,6 +596,8 @@ function PodcastPlayer() {
       <audio ref={audio} preload="none" />
       <div className="relative max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 grid lg:grid-cols-12 gap-12">
         <div className="lg:col-span-5 min-w-0">
+          <img src="/img/podcast-cover.webp" alt="The italianando podcast by Francesca Francario" width="640" height="640"
+            className="mb-8 h-32 w-32 sm:h-36 sm:w-36 rounded-3xl shadow-2xl shadow-black/40 ring-1 ring-white/15 -rotate-3" />
           <Eyebrow light>Il podcast di italianando</Eyebrow>
           <h2 className="mt-5 font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.02]">
             Press play, <span className="font-serif italic font-normal text-accent">vieni con me.</span>
@@ -615,8 +617,13 @@ function PodcastPlayer() {
 
           {/* Now playing */}
           <div className="mt-10 rounded-3xl glass-dark border border-white/10 p-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">{current ? 'In ascolto' : 'Scegli un episodio'}</p>
-            <p className="mt-2 font-display font-bold text-lg leading-snug min-h-[3.5rem]">{current ? current.title : 'Pick an episode to start listening'}</p>
+            <div className="flex items-center gap-4">
+              <img src="/img/podcast-cover.webp" alt="" className="h-14 w-14 shrink-0 rounded-xl" />
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">{current ? 'In ascolto' : 'Scegli un episodio'}</p>
+                <p className="mt-1 font-display font-bold text-lg leading-snug line-clamp-2">{current ? current.title : 'Pick an episode to start listening'}</p>
+              </div>
+            </div>
             <div className="mt-4 h-1.5 rounded-full bg-white/10 overflow-hidden">
               <div className="h-full bg-accent rounded-full transition-[width] duration-300" style={{ width: `${progress * 100}%` }} />
             </div>
@@ -662,12 +669,12 @@ function PodcastPlayer() {
    5. Discover Italy: 6-tile dark grid
 ---------------------------------------------------------------- */
 const TOPICS = [
-  { icon: MessageCircle, title: 'Everyday words', it: 'Parole di tutti i giorni', text: 'Doorbells, gates, headphones, ivy: the vocabulary of real life, one word a day.', href: LINKS.instagram },
-  { icon: Languages, title: 'Expressions & proverbs', it: 'Modi di dire', text: 'What Italians mean by “una rondine non fa primavera”, and how to say “I’m running late”.', post: 205 },
-  { icon: Coffee, title: 'Food & coffee culture', it: 'Caffè, merenda, aperitivo', text: 'How to order a coffee, what a merenda is, and the Neapolitan caffè sospeso.', post: 267 },
-  { icon: PartyPopper, title: 'Sagre & traditions', it: 'Feste di paese', text: 'Village food festivals, i giorni della merla, Sanremo week and the World Pizza Day.', post: 798 },
-  { icon: Map, title: 'Places off the postcard', it: 'Luoghi', text: 'Pisa beyond the tower, a week in Puglia, a day in Napoli, a weekend in Pievepelago.', post: 1044 },
-  { icon: Landmark, title: 'Great Italians', it: 'Grandi italiani', text: 'Dante on his 700th anniversary, Leopardi, and seven great Italian women.', post: 2063 },
+  { icon: MessageCircle, title: 'Everyday words', it: 'Parole di tutti i giorni', text: 'Doorbells, gates, headphones, ivy: the vocabulary of real life, one word a day.', href: LINKS.instagram, img: '/img/ig/everyday.webp', pos: '50% 0%', alt: 'Francesca’s illustrated sheet of useful countryside words' },
+  { icon: Languages, title: 'Expressions & proverbs', it: 'Modi di dire', text: 'What Italians mean by “una rondine non fa primavera”, and how to say “I’m running late”.', post: 205, img: '/img/ig/expressions.webp', pos: '50% 22%', alt: 'Francesca smiling in a “Can you guess these words?” reel' },
+  { icon: Coffee, title: 'Food & coffee culture', it: 'Caffè, merenda, aperitivo', text: 'How to order a coffee, what a merenda is, and the Neapolitan caffè sospeso.', post: 267, img: '/img/ig/food.webp', pos: '50% 30%', alt: 'Francesca sipping a coffee on her first day back in Italy' },
+  { icon: PartyPopper, title: 'Sagre & traditions', it: 'Feste di paese', text: 'Village food festivals, i giorni della merla, Sanremo week and the World Pizza Day.', post: 798, img: '/img/ig/traditions.webp', pos: '50% 12%', alt: 'Masked revellers at an Italian Carnival celebration' },
+  { icon: Map, title: 'Places off the postcard', it: 'Luoghi', text: 'Pisa beyond the tower, a week in Puglia, a day in Napoli, a weekend in Pievepelago.', post: 1044, img: '/img/ig/places.webp', pos: '50% 72%', alt: 'A hilltop village in the Italian countryside on a Sunday morning' },
+  { icon: Landmark, title: 'Great Italians', it: 'Grandi italiani', text: 'Dante on his 700th anniversary, Leopardi, and seven great Italian women.', post: 2063, img: '/img/ig/great-italians.webp', pos: '50% 100%', alt: 'An ancient Roman arch in an abandoned Roman town' },
 ]
 
 function DiscoverGrid() {
@@ -693,20 +700,25 @@ function DiscoverGrid() {
             const href = t.href || postById(t.post)?.link || '/journal'
             return (
               <a key={t.title} href={href} target="_blank" rel="noreferrer"
-                className="topic-tile group relative bg-deep p-8 sm:p-10 min-h-[260px] flex flex-col overflow-hidden">
-                <span className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/0 group-hover:from-primary/25 group-hover:to-primary-dark/10 transition-all duration-500" />
-                <div className="relative flex items-center justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 border border-white/10 text-accent group-hover:bg-accent group-hover:text-ink transition">
+                className="topic-tile group relative bg-deep flex flex-col overflow-hidden">
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <img src={t.img} alt={t.alt} loading="lazy" style={{ objectPosition: t.pos }}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/20 to-transparent" />
+                  <span className="absolute top-4 right-5 font-mono text-xs text-white/80">0{i + 1}</span>
+                </div>
+                <div className="relative flex flex-1 flex-col px-8 sm:px-10 pb-8 sm:pb-10 -mt-6">
+                  <span className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/0 group-hover:from-primary/25 group-hover:to-primary-dark/10 transition-all duration-500" />
+                  <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-deep border border-white/10 text-accent group-hover:bg-accent group-hover:text-ink transition">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="font-mono text-xs text-white/30">0{i + 1}</span>
+                  <h3 className="relative mt-6 font-display font-bold text-2xl text-white">{t.title}</h3>
+                  <p className="relative font-serif italic text-lg text-primary-light/80">{t.it}</p>
+                  <p className="relative mt-3 text-sm text-white/60 leading-relaxed flex-1">{t.text}</p>
+                  <span className="relative mt-6 inline-flex items-center gap-1 text-sm font-semibold text-white/70 group-hover:text-accent transition">
+                    Esplora <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+                  </span>
                 </div>
-                <h3 className="relative mt-8 font-display font-bold text-2xl text-white">{t.title}</h3>
-                <p className="relative font-serif italic text-lg text-primary-light/80">{t.it}</p>
-                <p className="relative mt-3 text-sm text-white/60 leading-relaxed flex-1">{t.text}</p>
-                <span className="relative mt-6 inline-flex items-center gap-1 text-sm font-semibold text-white/70 group-hover:text-accent transition">
-                  Esplora <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
-                </span>
               </a>
             )
           })}
