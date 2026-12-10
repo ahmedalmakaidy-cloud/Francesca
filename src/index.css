@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { @apply bg-background text-ink font-body; overflow-x: hidden; }
+  h1, h2, h3 { font-optical-sizing: auto; }
+  ::selection { background-color: #F6D33C; color: #0F1B33; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: #F7F4EC; }
+  ::-webkit-scrollbar-thumb { background: #CFE3F8; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #1272D3; }
+  :focus-visible { outline: 2px solid #1272D3; outline-offset: 3px; border-radius: 6px; }
+}
+
+@layer components {
+  .noise-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: 0.06; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .magnetic-btn { position: relative; overflow: hidden; transition: transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94); }
+  .magnetic-btn:hover { transform: scale(1.03) translateY(-1px); }
+  .magnetic-btn:active { transform: scale(0.98); }
+  .magnetic-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0));
+    transform: translateY(100%); transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .magnetic-btn:hover::before { transform: translateY(0); }
+  .lift-on-hover { transition: transform 0.3s cubic-bezier(0.25,0.46,0.45,0.94); }
+  .lift-on-hover:hover { transform: translateY(-1px); }
+  .gradient-text {
+    background: linear-gradient(135deg, #1272D3 0%, #0A4E9B 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .glass {
+    background: rgba(247,244,236,0.74);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(18,114,211,0.14);
+  }
+  .glass-dark {
+    background: rgba(7,22,48,0.5);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  .ring-pulse { box-shadow: 0 0 0 0 rgba(246,211,60,0.6); animation: ring-pulse 2s infinite; }
+  @keyframes ring-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(246,211,60,0.6); }
+    70% { box-shadow: 0 0 0 14px rgba(246,211,60,0); }
+    100% { box-shadow: 0 0 0 0 rgba(246,211,60,0); }
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(18,114,211,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(18,114,211,0.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  /* quaderno: squared exercise-book paper, like her illustrated vocab sheets */
+  .quaderno {
+    background-color: #FFFDF7;
+    background-image:
+      linear-gradient(rgba(70,110,170,0.10) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(70,110,170,0.10) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .text-balance { text-wrap: balance; }
+  .scrollbar-hide { scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .eyebrow { @apply font-mono text-[10px] sm:text-xs uppercase tracking-[0.18em]; }
+}
+
+@layer utilities {
+  .perspective { perspective: 1200px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* italianando signatures: the blue caption boxes of her reels, and a lemon marker */
+@layer components {
+  .reel-tag { @apply inline-block bg-primary text-white px-3 py-1 rounded-md font-display font-bold; box-shadow: 4px 4px 0 rgba(15,27,51,0.9); }
+  .reel-tag-light { @apply inline-block bg-white text-ink px-3 py-1 rounded-md font-display font-semibold; }
+  .lemon-mark { background: linear-gradient(180deg, transparent 58%, rgba(246,211,60,0.85) 58%, rgba(246,211,60,0.85) 92%, transparent 92%); padding: 0 0.12em; }
+}
