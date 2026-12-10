@@ -504,21 +504,7 @@ const STEPS = [
 ]
 
 function Percorso() {
-  const ref = useRef(null)
-  useEffect(() => {
-    if (reduceMotion()) return
-    const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray('.step-card')
-      cards.forEach((card, i) => {
-        if (i === cards.length - 1) return
-        gsap.to(card, {
-          scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top top+=120', scrub: 1 },
-          scale: 0.92, filter: 'blur(5px) saturate(0.7)', opacity: 0.5, ease: 'none',
-        })
-      })
-    }, ref)
-    return () => ctx.revert()
-  }, [])
+  const ref = useReveal('.step-card', { stagger: 0.12 })
   return (
     <section id="percorso" ref={ref} className="relative py-24 sm:py-32">
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
@@ -534,31 +520,31 @@ function Percorso() {
           </p>
         </div>
 
-        <div className="mt-16 space-y-8">
+        <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {STEPS.map((s) => (
-            <article key={s.n} className="step-card sticky top-24 rounded-[2rem] bg-surface border border-divider shadow-xl shadow-ink/5 overflow-hidden">
-              <div className="grid lg:grid-cols-5">
-                <div className="lg:col-span-3 p-7 sm:p-12">
-                  <div className="flex items-center gap-4">
-                    <span className="font-display font-extrabold text-5xl sm:text-6xl text-primary/20 leading-none">{s.n}</span>
-                    <span className="font-mono text-xs uppercase tracking-widest bg-accent/40 text-ink px-3 py-1 rounded-full">{s.tag}</span>
-                  </div>
-                  <h3 className="mt-6 font-display font-bold text-3xl sm:text-4xl tracking-tight">{s.title}</h3>
-                  <p className="font-hand text-2xl text-primary mt-1">{s.it}</p>
-                  <p className="mt-5 text-muted leading-relaxed max-w-xl">{s.text}</p>
-                  <ul className="mt-6 space-y-2.5">
-                    {s.bullets.map((b) => (
-                      <li key={b} className="flex gap-3 text-sm sm:text-base"><span className="mt-2 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />{b}</li>
-                    ))}
-                  </ul>
+            <article key={s.n} className="step-card flex flex-col rounded-[2rem] bg-surface border border-divider shadow-xl shadow-ink/5 overflow-hidden transition-transform duration-300 hover:-translate-y-1">
+              <div className={`relative aspect-[4/3] ${s.bg}`}>
+                <img src={s.img} alt={s.alt} loading="lazy" className={`absolute inset-0 h-full w-full ${s.fit === 'contain' ? 'object-contain p-4' : 'object-cover'}`} />
+                {s.fit !== 'contain' && <div className="absolute inset-0 bg-gradient-to-t from-deep/30 to-transparent" />}
+              </div>
+              <div className="flex flex-1 flex-col p-7 sm:p-8">
+                <div className="flex items-center gap-4">
+                  <span className="font-display font-extrabold text-5xl text-primary/20 leading-none">{s.n}</span>
+                  <span className="font-mono text-xs uppercase tracking-widest bg-accent/40 text-ink px-3 py-1 rounded-full">{s.tag}</span>
+                </div>
+                <h3 className="mt-5 font-display font-bold text-2xl tracking-tight">{s.title}</h3>
+                <p className="font-hand text-2xl text-primary mt-1">{s.it}</p>
+                <p className="mt-4 text-muted leading-relaxed">{s.text}</p>
+                <ul className="mt-5 space-y-2.5">
+                  {s.bullets.map((b) => (
+                    <li key={b} className="flex gap-3 text-sm"><span className="mt-2 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />{b}</li>
+                  ))}
+                </ul>
+                <div className="mt-auto pt-8">
                   <a href={s.cta.href} {...(s.cta.internal ? {} : { target: '_blank', rel: 'noreferrer' })}
-                    className="magnetic-btn mt-8 inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-semibold">
+                    className="magnetic-btn inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-semibold">
                     {s.cta.label} <ArrowRight className="h-4 w-4" />
                   </a>
-                </div>
-                <div className={`lg:col-span-2 relative min-h-[260px] ${s.bg}`}>
-                  <img src={s.img} alt={s.alt} loading="lazy" className={`absolute inset-0 h-full w-full ${s.fit === 'contain' ? 'object-contain p-4' : 'object-cover'}`} />
-                  {s.fit !== 'contain' && <div className="absolute inset-0 bg-gradient-to-t from-deep/30 to-transparent" />}
                 </div>
               </div>
             </article>
