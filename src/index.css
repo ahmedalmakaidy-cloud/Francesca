@@ -83,3 +83,8 @@
   .reel-tag-light { @apply inline-block bg-white text-ink px-3 py-1 rounded-md font-display font-semibold; }
   .lemon-mark { background: linear-gradient(180deg, transparent 58%, rgba(246,211,60,0.85) 58%, rgba(246,211,60,0.85) 92%, transparent 92%); padding: 0 0.12em; }
 }
+
+/* Lesson player range */
+.lesson-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; cursor: pointer; }
+.lesson-range::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: #F6D33C; border: 0; box-shadow: 0 0 0 4px rgba(246,211,60,.25); }
+.lesson-range::-moz-range-thumb { height: 16px; width: 16px; border-radius: 50%; background: #F6D33C; border: 0; }

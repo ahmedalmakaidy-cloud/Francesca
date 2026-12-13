@@ -12,7 +12,7 @@ const basePaths = () => ({
   transform(code, id) {
     if (base === '/' || id.includes('node_modules') || !/\.(jsx?|json)$/.test(id)) return
     return code
-      .replace(/(["'`])\/img\//g, `$1${base}img/`)
+      .replace(/(["'`])\/(img|audio)\//g, `$1${base}$2/`)
       .replace(/(["'`])\/#/g, `$1${base}#`)
   },
 })
