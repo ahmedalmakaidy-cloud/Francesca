@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
   Headphones, ListOrdered, PenLine, Shuffle, MessageCircleQuestion, Layers, Image as ImageIcon, RotateCcw,
-  ArrowLeft, ArrowRight, Check, X, Volume2, Pause, Trophy,
+  ArrowLeft, ArrowRight, Check, X, Volume2, Pause, Trophy, Play,
 } from 'lucide-react'
-import { Navbar, Footer } from '../components/Shell.jsx'
 import { LESSON, CUES, DICTATION, ORDER, CLOZE, MATCH, QUIZ, PICTURES } from './ep38.js'
-import { useAudio } from './useClip.js'
 
 const KEY = 'italianando-ep38-errori'
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] } }
@@ -31,82 +28,53 @@ const EXERCISES = [
   { id: 'errori', title: 'Ripassa gli errori', it: 'Rifai solo le domande che hai sbagliato.', icon: RotateCcw },
 ]
 
-export default function ExercisesPage() {
-  const audio = useAudio(LESSON.audio)
-  const [open, setOpen] = useState(null)
+// All exercises stacked on the lesson page, one after the other
+export function ExercisesSection({ audio }) {
   const [errors, setErrors] = useState(load)
-  const [scores, setScores] = useState({})
-
-  useEffect(() => { document.title = `Esercizi: episodio ${LESSON.number} | italianando` }, [])
-  useEffect(() => { window.scrollTo(0, 0) }, [open])
-
   const addError = (e) => setErrors((prev) => { const next = [...prev.filter((x) => x.id !== e.id), e]; save(next); return next })
   const clearError = (id) => setErrors((prev) => { const next = prev.filter((x) => x.id !== id); save(next); return next })
-  const done = (id, score) => setScores((s) => ({ ...s, [id]: score }))
+  const done = () => {}
   const playCue = (ci, key) => { const list = Array.isArray(ci) ? ci : [ci]; audio.clip(CUES[list[0]][0], CUES[list[list.length - 1]][1], key) }
   const ctx = { audio, playCue, addError, clearError, done }
-
-  const ex = EXERCISES.find((e) => e.id === open)
-
+  const body = {
+    scrivi: <Dictation {...ctx} />,
+    ordine: <Order {...ctx} />,
+    completa: <Cloze {...ctx} />,
+    abbina: <Match {...ctx} />,
+    rispondi: <Quiz {...ctx} />,
+    flashcard: <Flashcards />,
+    immagine: <PicMatch {...ctx} />,
+    errori: <Review errors={errors} {...ctx} />,
+  }
   return (
-    <div className="relative">
-      <div className="noise-overlay" />
-      <Navbar overHero={false} />
-      <main className="pt-32 sm:pt-36 pb-24">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8">
-          {!ex ? (
-            <>
-              <Link to={`/lezione/${LESSON.number}`} className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:gap-3 transition-all"><ArrowLeft className="h-4 w-4" />Torna alla lezione</Link>
-              <p className="mt-6 eyebrow text-primary flex items-center gap-3"><span className="h-px w-8 bg-primary/50" />Esercizi · Episodio {LESSON.number}</p>
-              <h1 className="mt-3 font-display font-extrabold text-4xl sm:text-6xl tracking-tight leading-[1.02]">Mettiti alla prova, <span className="font-serif italic font-normal text-primary">piano piano.</span></h1>
-              <p className="mt-4 max-w-2xl text-muted text-lg">Tutti gli esercizi usano le frasi e le parole di “{LESSON.subtitle}”. Scegli da dove vuoi iniziare.</p>
-              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {EXERCISES.map((e, i) => {
-                  const count = e.id === 'errori' ? errors.length : e.n
-                  const sc = scores[e.id]
-                  return (
-                    <button key={e.id} onClick={() => setOpen(e.id)}
-                      className="group text-left flex flex-col rounded-[1.5rem] border border-divider bg-surface p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary hover:bg-primary hover:text-white hover:shadow-xl hover:shadow-primary/20">
-                      <div className="flex items-center justify-between">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-light text-primary group-hover:bg-accent group-hover:text-ink transition"><e.icon className="h-5 w-5" /></span>
-                        <span className="font-mono text-xs text-muted group-hover:text-white/70">0{i + 1}</span>
-                      </div>
-                      <h2 className="mt-5 font-display font-bold text-lg">{e.title}</h2>
-                      <p className="mt-1 text-sm text-muted group-hover:text-white/80 flex-1">{e.it}</p>
-                      <p className="mt-4 text-xs font-semibold text-primary group-hover:text-accent">
-                        {sc ? `Fatto: ${sc}` : e.id === 'errori' ? (count ? `${count} da ripassare` : 'Nessun errore, per ora') : `${count} ${e.id === 'flashcard' ? 'carte' : 'domande'}`}
-                      </p>
-                    </button>
-                  )
-                })}
+    <section id="esercizi" className="scroll-mt-28">
+      <p className="eyebrow text-primary flex items-center gap-3"><span className="h-px w-8 bg-primary/50" />Esercizi · Episodio {LESSON.number}</p>
+      <h2 className="mt-3 font-display font-extrabold text-4xl sm:text-5xl tracking-tight leading-[1.02]">Adesso tocca a te, <span className="font-serif italic font-normal text-primary">piano piano.</span></h2>
+      <p className="mt-4 max-w-2xl text-muted text-lg">8 esercizi con le frasi e le parole di questo episodio. Falli in ordine oppure salta a quello che preferisci.</p>
+      <nav className="mt-6 flex flex-wrap gap-2" aria-label="Esercizi">
+        {EXERCISES.map((e, i) => (
+          <a key={e.id} href={`#ex-${e.id}`} onClick={(ev) => { ev.preventDefault(); document.getElementById(`ex-${e.id}`)?.scrollIntoView({ behavior: 'smooth' }) }}
+            className="inline-flex items-center gap-2 rounded-full border border-divider bg-surface px-4 py-2 text-sm font-semibold hover:border-primary hover:bg-primary hover:text-white transition">
+            <span className="font-mono text-xs opacity-60">0{i + 1}</span>{e.title}
+          </a>
+        ))}
+      </nav>
+      <div className="mt-12 space-y-16">
+        {EXERCISES.map((e, i) => (
+          <div key={e.id} id={`ex-${e.id}`} className="scroll-mt-28">
+            <div className="mb-5 flex items-center gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-white"><e.icon className="h-5 w-5" /></span>
+              <div>
+                <p className="font-mono text-xs text-muted">Esercizio {i + 1} di {EXERCISES.length}</p>
+                <h3 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">{e.title}</h3>
+                <p className="text-muted">{e.it}</p>
               </div>
-            </>
-          ) : (
-            <>
-              <button onClick={() => { audio.ref.current?.pause(); setOpen(null) }} className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:gap-3 transition-all"><ArrowLeft className="h-4 w-4" />Tutti gli esercizi</button>
-              <div className="mt-6 flex items-center gap-4">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-white"><ex.icon className="h-5 w-5" /></span>
-                <div>
-                  <h1 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight">{ex.title}</h1>
-                  <p className="text-muted">{ex.it}</p>
-                </div>
-              </div>
-              <div className="mt-8">
-                {open === 'scrivi' && <Dictation {...ctx} />}
-                {open === 'ordine' && <Order {...ctx} />}
-                {open === 'completa' && <Cloze {...ctx} />}
-                {open === 'abbina' && <Match {...ctx} />}
-                {open === 'rispondi' && <Quiz {...ctx} />}
-                {open === 'flashcard' && <Flashcards />}
-                {open === 'immagine' && <PicMatch {...ctx} />}
-                {open === 'errori' && <Review errors={errors} {...ctx} />}
-              </div>
-            </>
-          )}
-        </div>
-      </main>
-      <Footer />
-    </div>
+            </div>
+            {body[e.id]}
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -186,7 +154,7 @@ function Dictation({ audio, playCue, addError, clearError, done, items = DICTATI
       <form onSubmit={check} className="mt-6">
         <p className="text-xl sm:text-2xl leading-relaxed">
           {parts[0]}
-          <input autoFocus value={val} onChange={(e) => setVal(e.target.value)} disabled={run.answered !== null} aria-label="Parola mancante"
+          <input value={val} onChange={(e) => setVal(e.target.value)} disabled={run.answered !== null} aria-label="Parola mancante"
             className="mx-1 w-40 border-b-2 border-primary bg-transparent px-1 text-center font-semibold text-primary focus:outline-none" />
           {parts[1]}
         </p>
@@ -411,20 +379,28 @@ function PicMatch({ addError, clearError, done }) {
 
 /* ---------- 8. Ripassa gli errori ---------- */
 function Review({ errors, ...ctx }) {
-  const [snap] = useState(errors)
-  if (!snap.length) return <Card className="text-center"><Check className="mx-auto h-10 w-10 text-leaf" /><p className="mt-3 font-display font-bold text-2xl">Niente da ripassare!</p><p className="mt-1 text-muted">Quando sbagli una domanda negli altri esercizi, la ritrovi qui.</p></Card>
+  const [snap, setSnap] = useState(null)
+  if (!snap) return (
+    <Card className="text-center">
+      {errors.length ? <RotateCcw className="mx-auto h-10 w-10 text-primary" /> : <Check className="mx-auto h-10 w-10 text-leaf" />}
+      <p className="mt-3 font-display font-bold text-2xl">{errors.length ? `${errors.length} ${errors.length === 1 ? 'domanda' : 'domande'} da ripassare` : 'Niente da ripassare, per ora!'}</p>
+      <p className="mt-1 text-muted">Quando sbagli una domanda negli esercizi sopra, la ritrovi qui.</p>
+      {errors.length > 0 && <button onClick={() => setSnap(errors)} className="magnetic-btn mt-6 inline-flex items-center gap-2 rounded-full bg-primary text-white px-6 py-3 font-semibold"><Play className="h-4 w-4" fill="currentColor" />Inizia il ripasso</button>}
+    </Card>
+  )
   const dict = snap.filter((e) => e.kind === 'scrivi').map((e) => e.q)
   const ord = snap.filter((e) => e.kind === 'ordine').map((e) => e.q)
   const quiz = snap.filter((e) => e.kind === 'rispondi').map((e) => e.q)
   const vocab = snap.filter((e) => ['completa', 'abbina', 'immagine'].includes(e.kind))
   return (
     <div className="space-y-10">
-      {dict.length > 0 && <section><h2 className="font-display font-bold text-xl mb-4">Ascolta e scrivi</h2><Dictation {...ctx} items={dict} tag="errori" /></section>}
-      {ord.length > 0 && <section><h2 className="font-display font-bold text-xl mb-4">Rimetti in ordine</h2><Order {...ctx} items={ord} tag="errori" /></section>}
-      {quiz.length > 0 && <section><h2 className="font-display font-bold text-xl mb-4">Ascolta e rispondi</h2><Quiz {...ctx} items={quiz} tag="errori" /></section>}
+      <button onClick={() => setSnap(null)} className="inline-flex items-center gap-2 text-sm font-semibold text-primary"><RotateCcw className="h-4 w-4" />Aggiorna la lista degli errori</button>
+      {dict.length > 0 && <section><h4 className="font-display font-bold text-xl mb-4">Ascolta e scrivi</h4><Dictation {...ctx} items={dict} tag="errori" /></section>}
+      {ord.length > 0 && <section><h4 className="font-display font-bold text-xl mb-4">Rimetti in ordine</h4><Order {...ctx} items={ord} tag="errori" /></section>}
+      {quiz.length > 0 && <section><h4 className="font-display font-bold text-xl mb-4">Ascolta e rispondi</h4><Quiz {...ctx} items={quiz} tag="errori" /></section>}
       {vocab.length > 0 && (
         <section>
-          <h2 className="font-display font-bold text-xl mb-4">Parole da ripassare</h2>
+          <h4 className="font-display font-bold text-xl mb-4">Parole da ripassare</h4>
           <div className="grid gap-3 sm:grid-cols-2">
             {vocab.map((e) => {
               const pair = e.kind === 'completa' ? [CLOZE.bank[e.q.gap], CLOZE.lines.find((l) => l.includes(e.q.gap)).map((p) => (typeof p === 'string' ? p : p === e.q.gap ? CLOZE.bank[p].toUpperCase() : '…')).join('')]

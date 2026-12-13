@@ -1,12 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import App from './App.jsx'
 import Journal from './pages/Journal.jsx'
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
 import Terms from './pages/Terms.jsx'
 import LessonPage from './lesson/LessonPage.jsx'
-import ExercisesPage from './lesson/ExercisesPage.jsx'
 import './index.css'
 
 createRoot(document.getElementById('root')).render(
@@ -18,7 +17,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/lezione/38" element={<LessonPage />} />
-        <Route path="/lezione/38/esercizi" element={<ExercisesPage />} />
+        <Route path="/lezione/38/esercizi" element={<Navigate to="/lezione/38" replace />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>

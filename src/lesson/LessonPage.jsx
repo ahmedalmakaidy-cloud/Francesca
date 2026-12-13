@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Play, Pause, RotateCcw, Volume2, ArrowRight, Languages, BookOpenText, NotebookPen } from 'lucide-react'
+import { Play, Pause, RotateCcw, Volume2, ArrowDown, Languages, BookOpenText, NotebookPen } from 'lucide-react'
 import { Navbar, Footer } from '../components/Shell.jsx'
 import { LESSON, CUES, PARAGRAPHS, LANGS, NOTES } from './ep38.js'
 import { useAudio, fmt } from './useClip.js'
+import { ExercisesSection } from './Exercises.jsx'
 
 const SIZES = ['text-base', 'text-lg', 'text-xl', 'text-2xl']
 
 export default function LessonPage() {
-  const { ref, time, playing, clipKey, toggle, seek, clip } = useAudio(LESSON.audio)
+  const audio = useAudio(LESSON.audio)
+  const { time, playing, clipKey, toggle, seek, clip } = audio
   const [tab, setTab] = useState('testo')
   const [lang, setLang] = useState('')
   const [size, setSize] = useState(1)
@@ -156,16 +157,20 @@ export default function LessonPage() {
             </div>
           )}
 
-          {/* To the exercises */}
-          <Link to={`/lezione/${LESSON.number}/esercizi`}
+          {/* Jump to the exercises below */}
+          <a href="#esercizi" onClick={(e) => { e.preventDefault(); document.getElementById('esercizi')?.scrollIntoView({ behavior: 'smooth' }) }}
             className="group mt-10 flex items-center justify-between gap-4 rounded-[1.75rem] bg-primary text-white p-6 sm:p-8 shadow-xl shadow-primary/25 hover:bg-primary-dark transition">
             <div>
-              <p className="eyebrow text-white/70">Adesso tocca a te</p>
+              <p className="eyebrow text-white/70">Qui sotto</p>
               <p className="mt-2 font-display font-bold text-2xl sm:text-3xl">Fai gli esercizi</p>
-              <p className="mt-1 text-white/75">8 esercizi sulle parole e le frasi di questo episodio.</p>
+              <p className="mt-1 text-white/75">8 esercizi sulle parole e le frasi di questo episodio, tutti in questa pagina.</p>
             </div>
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-ink group-hover:translate-x-1 transition"><ArrowRight className="h-6 w-6" /></span>
-          </Link>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-ink group-hover:translate-y-1 transition"><ArrowDown className="h-6 w-6" /></span>
+          </a>
+
+          <div className="mt-24">
+            <ExercisesSection audio={audio} />
+          </div>
         </div>
       </main>
       <Footer />
