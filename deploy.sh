@@ -7,7 +7,7 @@ BASE_PATH=/Francesca/ npm run build
 rm -f dist/_redirects
 cp dist/index.html dist/404.html
 touch dist/.nojekyll
-for d in lezione/38 lezione/38/esercizi; do mkdir -p "dist/$d"; cp dist/index.html "dist/$d/index.html"; done
+for d in journal privacy terms lezione/38 lezione/38/esercizi; do mkdir -p "dist/$d"; cp dist/index.html "dist/$d/index.html"; done
 TMP=$(mktemp -d)
 git clone -q --depth 1 -b gh-pages "$REPO" "$TMP"
 cp -r dist/. "$TMP/"
